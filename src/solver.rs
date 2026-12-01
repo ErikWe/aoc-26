@@ -1,0 +1,36 @@
+use std::fmt::{self, Display};
+
+use crate::{Part, Solution, SolverConfig};
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum SolverError {
+    NoSolver,
+    Internal { message: String },
+    Input { message: String },
+    NoSolution { message: String, part: Option<Part> },
+    NoSolutionFound { message: String, part: Option<Part> },
+}
+
+impl Display for SolverError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            SolverError::NoSolver => write!(f, "no solver registered for day"),
+            SolverError::Internal { message } => write!(f, "internal error: {message}"),
+            SolverError::Input { message } => write!(f, "invalid input: {message}"),
+            SolverError::NoSolution { message, part } => match part {
+                Some(part) => write!(f, "no solution for {part}: {message}"),
+                None => write!(f, "no solution: {}", message),
+            },
+            SolverError::NoSolutionFound { message, part } => match part {
+                Some(part) => write!(f, "no solution found for {part}: {message}",),
+                None => write!(f, "no solution found: {}", message),
+            },
+        }
+    }
+}
+
+impl std::error::Error for SolverError {}
+
+pub fn solve(day: u8, input: &str, config: SolverConfig) -> Result<Solution, SolverError> {
+    Err(SolverError::NoSolver)
+}
