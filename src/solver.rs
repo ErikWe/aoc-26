@@ -1,6 +1,6 @@
 use std::fmt::{self, Display};
 
-use crate::{Part, Solution, SolverConfig};
+use crate::{Part, Solution, SolverConfig, solutions::day01};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum SolverError {
@@ -32,5 +32,8 @@ impl Display for SolverError {
 impl std::error::Error for SolverError {}
 
 pub fn solve(day: u8, input: &str, config: SolverConfig) -> Result<Solution, SolverError> {
-    Err(SolverError::NoSolver)
+    match day {
+        1 => day01::solve(input, config),
+        _ => Err(SolverError::NoSolver),
+    }
 }

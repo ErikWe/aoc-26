@@ -27,7 +27,7 @@ pub struct Solution {
 }
 
 impl Solution {
-    fn from_parts(part_one: Option<impl Display>, part_two: Option<impl Display>) -> Self {
+    fn displayed(part_one: Option<impl Display>, part_two: Option<impl Display>) -> Self {
         Self {
             part_one: part_one.map(|p| p.to_string()),
             part_two: part_two.map(|p| p.to_string()),
