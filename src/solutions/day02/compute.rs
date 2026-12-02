@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 pub fn compute_distance<'a>(
     waypoint_indices: impl IntoIterator<Item = &'a u32>,
     waypoint_count: u32,
@@ -25,19 +23,13 @@ pub fn compute_distance<'a>(
 }
 
 pub fn compute_maximum_distance(waypoint_indices: &[u32], waypoint_count: u32) -> u32 {
-    let mut visited_indices = HashSet::new();
-    let mut lapping_distance = 0;
-
-    for &waypoint_index in waypoint_indices {
-        if waypoint_index == 0 || !visited_indices.insert(waypoint_index) {
-            lapping_distance += waypoint_count;
-        }
-    }
-
-    let non_lapping_distance = visited_indices.len() as u32 * waypoint_count
-        - (waypoint_count - visited_indices.iter().min().unwrap_or(&0));
-
-    lapping_distance + non_lapping_distance
+    waypoint_indices.len() as u32 * waypoint_count
+        - (waypoint_count
+            - waypoint_indices
+                .iter()
+                .filter(|&&waypoint_index| waypoint_index != 0)
+                .min()
+                .unwrap_or(&0))
 }
 
 #[cfg(test)]
