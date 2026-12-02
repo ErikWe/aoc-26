@@ -1,7 +1,5 @@
 use std::fmt::{self, Display};
 
-use crate::solutions::day02::WaypointIndex;
-
 #[derive(Debug)]
 pub struct ParseError {
     pub character: char,
@@ -15,11 +13,10 @@ impl Display for ParseError {
 
 impl std::error::Error for ParseError {}
 
-pub fn parse_program(text: &str) -> Result<Vec<WaypointIndex>, ParseError> {
+pub fn parse_waypoint_indices(text: &str) -> Result<Vec<u32>, ParseError> {
     text.chars()
         .map(|character| {
             parse_waypoint_index(character)
-                .map(|index| WaypointIndex { index })
                 .ok_or_else(|| ParseError { character })
         })
         .collect()
@@ -43,19 +40,10 @@ fn parse_waypoint_index(character: char) -> Option<u32> {
 mod tests {
     use rstest::rstest;
 
-    use crate::solutions::day02::WaypointIndex;
-
     #[rstest]
     #[case("obbvb", vec![1, 4, 4, 5, 4])]
-    fn parse_program(#[case] text: &str, #[case] expected_waypoint_indices: Vec<u32>) {
-        let expected: Vec<WaypointIndex> = expected_waypoint_indices
-            .into_iter()
-            .map(|waypoint_index| WaypointIndex {
-                index: waypoint_index,
-            })
-            .collect();
-
-        let result = super::parse_program(text).unwrap();
+    fn parse_program(#[case] text: &str, #[case] expected: Vec<u32>) {
+        let result = super::parse_waypoint_indices(text).unwrap();
 
         assert_eq!(result, expected);
     }
