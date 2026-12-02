@@ -81,10 +81,8 @@ pub fn compute_products<'a>(
 fn id_product<'a>(ids: &[&'a str]) -> Result<u32, ComputeError<'a>> {
     ids.iter()
         .map(|id| {
-            id.parse::<u32>().map_err(|e| ComputeError::ParseInt {
-                id: id,
-                inner_error: e,
-            })
+            id.parse::<u32>()
+                .map_err(|e| ComputeError::ParseInt { id, inner_error: e })
         })
         .product::<Result<u32, _>>()
 }

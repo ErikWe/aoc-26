@@ -24,7 +24,7 @@ pub fn compute_distance<'a>(
     distance
 }
 
-pub fn compute_maximum_distance<'a>(waypoint_indices: &[u32], waypoint_count: u32) -> u32 {
+pub fn compute_maximum_distance(waypoint_indices: &[u32], waypoint_count: u32) -> u32 {
     let mut visited_indices = HashSet::new();
     let mut lapping_distance = 0;
 
