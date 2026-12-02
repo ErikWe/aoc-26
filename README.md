@@ -1,6 +1,6 @@
 # Advent of Code '26
 
-Put input files in `./aoc_input/<day>.txt`, with 2 digits for the day. For example, `./aoc_input/01.txt`.
+Put input files in `./aoc_input/<day>.txt`, with 2 digits for the day.
 
 ## Run
 
@@ -14,7 +14,7 @@ cargo run -- 1 --part 1
 | Day |✓? |
 | --: | --- |
 | 01 | ★★ |
-| 02 | ☆☆ |
+| 02 | ★★ |
 | 03 | ☆☆ |
 | 04 | ☆☆ |
 | 05 | ☆☆ |

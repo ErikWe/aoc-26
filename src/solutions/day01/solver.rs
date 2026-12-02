@@ -1,17 +1,18 @@
 use crate::{
     Solution, SolverConfig,
-    solutions::day01::{compute, parse},
+    solutions::day01::compute::{self, ComputeError},
     solver::SolverError,
 };
 
 pub fn solve(input: &str, config: SolverConfig) -> Result<Solution, SolverError> {
-    let ids = parse::parse_ids(input).map_err(|e| SolverError::Input {
-        message: e.to_string(),
-    })?;
-
-    let products = compute::compute_products(&ids).ok_or_else(|| SolverError::NoSolution {
-        message: String::from("require at least three unique IDs"),
-        part: None,
+    let products = compute::compute_products(input.lines()).map_err(|e| match e {
+        ComputeError::LessThanThreeUnique => SolverError::NoSolution {
+            message: e.to_string(),
+            part: None,
+        },
+        ComputeError::ParseInt { .. } => SolverError::Input {
+            message: e.to_string(),
+        },
     })?;
 
     let part_one = config.require_part_one.then_some(products.most_common);
