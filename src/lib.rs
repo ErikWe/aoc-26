@@ -2,6 +2,7 @@ use std::fmt::{self, Display};
 
 mod solutions;
 mod solver;
+mod util;
 
 pub use solver::solve;
 

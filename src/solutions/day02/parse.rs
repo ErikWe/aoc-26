@@ -7,7 +7,7 @@ pub struct ParseError {
 
 impl Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "could not parse waypoint from \"{}\"", self.character,)
+        write!(f, "could not parse waypoint from \"{}\"", self.character)
     }
 }
 
