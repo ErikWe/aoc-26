@@ -1,6 +1,6 @@
 use crate::{solutions::day03::grid::Grid, util::grid::GridCell};
 
-pub fn count_grid_aligned_sqares(grid: &Grid) -> u32 {
+pub fn count_grid_aligned_squares(grid: &Grid) -> u32 {
     let mut count = 0;
 
     for origin_x in 0..(grid.width() - 1) {
@@ -116,7 +116,7 @@ mod tests {
             grid.mark_tree(GridCell { x, y }).unwrap();
         }
 
-        let result = super::count_grid_aligned_sqares(&grid);
+        let result = super::count_grid_aligned_squares(&grid);
 
         assert_eq!(result, expected);
     }
