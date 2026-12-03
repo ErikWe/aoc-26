@@ -5,8 +5,8 @@ Put input files in `./aoc_input/<day>.txt`, with 2 digits for the day.
 ## Run
 
 ```
-cargo run -- 1
-cargo run -- 1 --part 1
+cargo run --release -- 1
+cargo run --release -- 1 --part 1
 ```
 
 ## Progress
@@ -15,7 +15,7 @@ cargo run -- 1 --part 1
 | --: | --- |
 | 01 | ★★ |
 | 02 | ★★ |
-| 03 | ★☆ |
+| 03 | ★★ |
 | 04 | ☆☆ |
 | 05 | ☆☆ |
 | 06 | ☆☆ |

@@ -1,5 +1,16 @@
 use std::fmt::{self, Display};
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct GridCell {
+    pub x: usize,
+    pub y: usize,
+}
+
+pub struct CellValue<T> {
+    pub cell: GridCell,
+    pub value: T,
+}
+
 #[derive(Debug)]
 pub struct NoSuchCellError {
     pub x: usize,
@@ -39,10 +50,10 @@ where
         }
     }
 
-    pub fn set_cell(&mut self, x: usize, y: usize, value: T) -> Result<(), NoSuchCellError> {
-        let index = self.get_index(x, y).ok_or(NoSuchCellError {
-            x,
-            y,
+    pub fn set_cell(&mut self, cell: GridCell, value: T) -> Result<(), NoSuchCellError> {
+        let index = self.checked_cell_to_index(cell).ok_or(NoSuchCellError {
+            x: cell.x,
+            y: cell.y,
             grid_width: self.width,
             grid_height: self.height,
         })?;
@@ -52,17 +63,38 @@ where
         Ok(())
     }
 
-    pub fn get_cell(&self, x: usize, y: usize) -> Option<T> {
-        let index = self.get_index(x, y)?;
+    pub fn get_cell(&self, cell: GridCell) -> Option<T> {
+        let index = self.checked_cell_to_index(cell)?;
 
         Some(self.values[index])
     }
 
-    fn get_index(&self, x: usize, y: usize) -> Option<usize> {
-        if x >= self.width || y >= self.height {
+    pub fn get_cells(&self) -> impl Iterator<Item = CellValue<T>> {
+        self.values
+            .iter()
+            .enumerate()
+            .map(|(index, &value)| CellValue {
+                cell: self.index_to_cell(index),
+                value,
+            })
+    }
+
+    fn checked_cell_to_index(&self, cell: GridCell) -> Option<usize> {
+        if cell.x >= self.width || cell.y >= self.height {
             None
         } else {
-            Some(x + y * self.width)
+            Some(self.cell_to_index(cell))
+        }
+    }
+
+    fn cell_to_index(&self, cell: GridCell) -> usize {
+        cell.x + cell.y * self.width
+    }
+
+    fn index_to_cell(&self, index: usize) -> GridCell {
+        GridCell {
+            x: index % self.width,
+            y: index / self.width,
         }
     }
 }

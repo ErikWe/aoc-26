@@ -13,5 +13,9 @@ pub fn solve(input: &str, config: SolverConfig) -> Result<Solution, SolverError>
         .require_part_one
         .then_some(compute::count_grid_aligned_sqares(&grid));
 
-    Ok(Solution::displayed(part_one, None::<u32>))
+    let part_two = config
+        .require_part_two
+        .then_some(compute::count_all_squares(&grid));
+
+    Ok(Solution::displayed(part_one, part_two))
 }

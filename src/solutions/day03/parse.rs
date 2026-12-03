@@ -1,6 +1,6 @@
 use std::fmt::{self, Display};
 
-use crate::util::grid::Grid;
+use crate::{solutions::day03::grid::Grid, util::grid::GridCell};
 
 #[derive(Debug)]
 pub enum ParseError {
@@ -15,14 +15,17 @@ impl Display for ParseError {
 
 impl std::error::Error for ParseError {}
 
-pub fn parse_grid(text: &str) -> Result<Grid<bool>, ParseError> {
-    let mut grid = Grid::new(read_width(text), read_height(text), false);
+pub fn parse_grid(text: &str) -> Result<Grid, ParseError> {
+    let mut grid = Grid::new(read_width(text), read_height(text));
 
     for (line_index, line) in text.lines().enumerate() {
         for (character_index, character) in line.chars().enumerate() {
             if character == '#' {
-                grid.set_cell(character_index, line_index, true)
-                    .map_err(|_| ParseError::NonRectangular)?;
+                grid.mark_tree(GridCell {
+                    x: character_index,
+                    y: grid.height() - line_index - 1,
+                })
+                .map_err(|_| ParseError::NonRectangular)?;
             }
         }
     }

@@ -1,4 +1,5 @@
 mod compute;
+mod grid;
 mod parse;
 mod solver;
 
