@@ -6,26 +6,19 @@ pub fn compute_minimum_instructions(barcodes: &str) -> usize {
 }
 
 fn compute_shortest_instruction_length(barcode: &str) -> usize {
-    'instruction_lengths: for instruction_length in 1..(barcode.len()) {
+    for instruction_length in 1..(barcode.len()) {
         let mut instructions: Vec<Option<char>> = vec![None; instruction_length];
 
-        for (char_index, char) in barcode.chars().enumerate() {
-            if char == '?' {
-                continue;
-            }
-
-            let instruction_index = char_index % instruction_length;
-
-            if let Some(instruction) = instructions[instruction_index] {
-                if instruction != char {
-                    continue 'instruction_lengths;
-                }
-            } else {
-                instructions[instruction_index] = Some(char);
-            }
+        if barcode
+            .chars()
+            .enumerate()
+            .filter(|&(_, color)| color != '?')
+            .all(|(index, color)| {
+                *instructions[index % instruction_length].get_or_insert(color) == color
+            })
+        {
+            return instruction_length;
         }
-
-        return instruction_length;
     }
 
     barcode.len()
