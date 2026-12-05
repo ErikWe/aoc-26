@@ -2,7 +2,7 @@ use std::fmt::{self, Display};
 
 use crate::{
     Part, Solution, SolverConfig,
-    solutions::{day01, day02, day03, day04},
+    solutions::{day01, day02, day03, day04, day05},
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -40,6 +40,7 @@ pub fn solve(day: u8, input: &str, config: SolverConfig) -> Result<Solution, Sol
         2 => day02::solve(input, config),
         3 => day03::solve(input, config),
         4 => day04::solve(input, config),
+        5 => day05::solve(input, config),
         _ => Err(SolverError::NoSolver),
     }
 }
