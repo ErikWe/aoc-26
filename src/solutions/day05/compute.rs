@@ -15,12 +15,11 @@ pub fn sum_all_possible_numbers(buttons: &[Button]) -> u32 {
     let mut search = Search {
         buttons,
         discovered: HashSet::new(),
-        sum: 0,
     };
 
     search.explore(0);
 
-    search.sum
+    search.discovered.iter().sum()
 }
 
 fn n_button_presses(buttons: &[Button], n: usize) -> impl Iterator<Item = u32> {
@@ -67,7 +66,6 @@ fn as_octal(number: u32) -> u32 {
 struct Search<'a> {
     buttons: &'a [Button],
     discovered: HashSet<u32>,
-    sum: u32,
 }
 
 impl<'a> Search<'a> {
@@ -75,8 +73,6 @@ impl<'a> Search<'a> {
         if number > 9999 || !self.discovered.insert(number) {
             return;
         }
-
-        self.sum += number;
 
         for &button in self.buttons {
             self.explore(apply_button(number, button));
