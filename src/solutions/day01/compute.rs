@@ -22,9 +22,9 @@ pub enum ComputeError<'a> {
 impl Display for ComputeError<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ComputeError::LessThanThreeUnique => write!(f, "require at least three unique IDs"),
+            ComputeError::LessThanThreeUnique => write!(f, "at least three unique IDs is required"),
             ComputeError::ParseInt { id, inner_error } => {
-                write!(f, "could not parse id from \"{}\": {}", id, inner_error)
+                write!(f, "could not parse id \"{id}\" as a number: {inner_error}")
             }
         }
     }
