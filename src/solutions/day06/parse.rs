@@ -18,8 +18,8 @@ impl std::error::Error for ParseError<'_> {}
 
 #[derive(Debug, Eq, PartialEq)]
 struct Connection<'a> {
-    source: &'a str,
-    targets: Vec<&'a str>,
+    id: &'a str,
+    neighbors: Vec<&'a str>,
 }
 
 pub fn parse_connections(text: &str) -> Result<HashMap<&str, HashSet<&str>>, ParseError<'_>> {
@@ -30,17 +30,16 @@ pub fn parse_connections(text: &str) -> Result<HashMap<&str, HashSet<&str>>, Par
             input_text: line_text,
         })?;
 
-        let targets: &mut HashSet<&str> = connections.entry(connection.source).or_default();
-
-        for target in &connection.targets {
-            targets.insert(target);
-        }
-
-        for target in &connection.targets {
+        for neighbor in &connection.neighbors {
             connections
-                .entry(target)
+                .entry(connection.id)
                 .or_default()
-                .insert(connection.source);
+                .insert(neighbor);
+
+            connections
+                .entry(neighbor)
+                .or_default()
+                .insert(connection.id);
         }
     }
 
@@ -48,15 +47,15 @@ pub fn parse_connections(text: &str) -> Result<HashMap<&str, HashSet<&str>>, Par
 }
 
 fn parse_connection(text: &str) -> Option<Connection<'_>> {
-    let Some((source, targets)) = text.split_once("-") else {
+    let Some((id, neighbors)) = text.split_once("-") else {
         return None;
     };
 
-    let targets = targets.split(",");
+    let neighbors = neighbors.split(",");
 
     Some(Connection {
-        source,
-        targets: targets.collect(),
+        id,
+        neighbors: neighbors.collect(),
     })
 }
 
@@ -67,8 +66,8 @@ mod tests {
     use super::*;
 
     #[rstest]
-    #[case("7-8", Connection { source: "7", targets: vec!["8"] })]
-    #[case("6-9,8", Connection { source: "6", targets: vec!["9", "8"] })]
+    #[case("7-8", Connection { id: "7", neighbors: vec!["8"] })]
+    #[case("6-9,8", Connection { id: "6", neighbors: vec!["9", "8"] })]
     fn parse_connection(#[case] text: &str, #[case] expected: Connection) {
         let result = super::parse_connection(text).unwrap();
 

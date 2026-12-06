@@ -1,4 +1,5 @@
-mod compute;
+mod construct_grid;
+mod grid;
 mod parse;
 mod solver;
 

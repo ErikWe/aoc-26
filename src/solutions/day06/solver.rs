@@ -1,7 +1,5 @@
 use crate::{
-    Part, Solution, SolverConfig,
-    solutions::day06::{compute, parse},
-    solver::SolverError,
+    Solution, SolverConfig, solutions::day06::{construct_grid, grid::Coordinate, parse}, solver::SolverError,
 };
 
 pub fn solve(input: &str, config: SolverConfig) -> Result<Solution, SolverError> {
@@ -9,15 +7,20 @@ pub fn solve(input: &str, config: SolverConfig) -> Result<Solution, SolverError>
         message: e.to_string(),
     })?;
 
+    let grid = construct_grid::construct_grid(&connections).map_err(|e| SolverError::Input {
+        message: e.to_string(),
+    })?;
+
     let part_one = config
         .require_part_one
-        .then(|| {
-            compute::find_center_light(&connections).ok_or(SolverError::NoSolution {
-                message: String::from("did not find a center light"),
-                part: Some(Part::One),
-            })
-        })
-        .transpose()?;
+        .then_some(grid.get_center())
+        .flatten();
 
-    Ok(Solution::displayed(part_one, None::<u32>))
+    let part_two = config.require_part_two.then_some(grid.get_by_id("2026").map(display_coordinate)).flatten();
+
+    Ok(Solution::displayed(part_one, part_two))
+}
+
+fn display_coordinate(coordinate: Coordinate) -> String {
+    format!("{},{}", coordinate.x, coordinate.y)
 }
