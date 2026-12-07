@@ -37,12 +37,8 @@ impl<'a> Grid<'a> {
         }
     }
 
-    pub fn side_length(&self) -> usize {
-        self.side_length
-    }
-
     pub fn get_by_id(&self, id: &'a str) -> Option<Coordinate> {
-        Some(self.forward_transform_coordinate(*self.by_id.get(id)?)?)
+        self.forward_transform_coordinate(*self.by_id.get(id)?)
     }
 
     pub fn get_by_coordinate(&self, coordinate: Coordinate) -> Option<&&'a str> {
@@ -51,8 +47,10 @@ impl<'a> Grid<'a> {
     }
 
     pub fn get_center(&self) -> Option<&&'a str> {
-        self.by_coordinate
-            .get(&Coordinate { x: self.side_length / 2, y: self.side_length / 2 })
+        self.by_coordinate.get(&Coordinate {
+            x: self.side_length / 2,
+            y: self.side_length / 2,
+        })
     }
 
     pub fn contains_id(&self, id: &'a str) -> bool {
@@ -96,15 +94,15 @@ impl<'a> Grid<'a> {
     }
 
     fn backward_transform_coordinate(&self, mut coordinate: Coordinate) -> Option<Coordinate> {
-        coordinate.x -= self.transform.translate_x;
-        coordinate.y -= self.transform.translate_y;
-
-        if self.transform.reflected {
-            coordinate = reflect_coordinate(coordinate, self.side_length)?;
-        }
+        coordinate.x = coordinate.x.checked_sub(self.transform.translate_x)?;
+        coordinate.y = coordinate.y.checked_sub(self.transform.translate_y)?;
 
         for _ in 0..((4 - (self.transform.rotations % 4)) % 4) {
             coordinate = rotate_coordinate(coordinate, self.side_length)?;
+        }
+
+        if self.transform.reflected {
+            coordinate = reflect_coordinate(coordinate, self.side_length)?;
         }
 
         Some(coordinate)

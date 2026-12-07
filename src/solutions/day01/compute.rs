@@ -1,18 +1,18 @@
 use std::{
-    cmp::Reverse,
-    collections::HashMap,
     fmt::{self, Display},
     num::ParseIntError,
 };
 
+use itertools::Itertools;
+
 pub struct Products {
-    pub most_common: u32,
-    pub least_common: u32,
+    pub most_common: u64,
+    pub least_common: u64,
 }
 
 #[derive(Debug)]
 pub enum ComputeError<'a> {
-    ParseInt {
+    ParseId {
         id: &'a str,
         inner_error: ParseIntError,
     },
@@ -23,8 +23,8 @@ impl Display for ComputeError<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ComputeError::LessThanThreeUnique => write!(f, "at least three unique IDs is required"),
-            ComputeError::ParseInt { id, inner_error } => {
-                write!(f, "could not parse id \"{id}\" as a number: {inner_error}")
+            ComputeError::ParseId { id, inner_error } => {
+                write!(f, "could not parse id \"{id}\" as number: {inner_error}")
             }
         }
     }
@@ -35,17 +35,13 @@ impl std::error::Error for ComputeError<'_> {}
 #[derive(Clone, Copy)]
 struct IdCount<'a> {
     id: &'a str,
-    count: u32,
+    count: usize,
 }
 
 pub fn compute_products<'a>(
     ids: impl IntoIterator<Item = &'a str>,
 ) -> Result<Products, ComputeError<'a>> {
-    let mut id_counts: HashMap<&str, u32> = HashMap::new();
-
-    for id in ids.into_iter() {
-        *id_counts.entry(id).or_default() += 1;
-    }
+    let id_counts = ids.into_iter().counts();
 
     let id_count = id_counts.len();
 
@@ -58,18 +54,18 @@ pub fn compute_products<'a>(
         .map(|(id, count)| IdCount { id, count })
         .collect();
 
-    ids_and_counts.sort_unstable_by_key(|&id_count| Reverse(id_count.count));
+    ids_and_counts.sort_unstable_by_key(|&id_count| id_count.count);
 
     let most_common = id_product(&[
-        ids_and_counts[0].id,
-        ids_and_counts[1].id,
-        ids_and_counts[2].id,
-    ])?;
-
-    let least_common = id_product(&[
         ids_and_counts[id_count - 1].id,
         ids_and_counts[id_count - 2].id,
         ids_and_counts[id_count - 3].id,
+    ])?;
+
+    let least_common = id_product(&[
+        ids_and_counts[0].id,
+        ids_and_counts[1].id,
+        ids_and_counts[2].id,
     ])?;
 
     Ok(Products {
@@ -78,13 +74,13 @@ pub fn compute_products<'a>(
     })
 }
 
-fn id_product<'a>(ids: &[&'a str]) -> Result<u32, ComputeError<'a>> {
+fn id_product<'a>(ids: &[&'a str]) -> Result<u64, ComputeError<'a>> {
     ids.iter()
         .map(|id| {
-            id.parse::<u32>()
-                .map_err(|e| ComputeError::ParseInt { id, inner_error: e })
+            id.parse::<u64>()
+                .map_err(|e| ComputeError::ParseId { id, inner_error: e })
         })
-        .product::<Result<u32, _>>()
+        .product::<Result<u64, _>>()
 }
 
 #[cfg(test)]

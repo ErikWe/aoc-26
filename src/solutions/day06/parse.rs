@@ -47,9 +47,7 @@ pub fn parse_connections(text: &str) -> Result<HashMap<&str, HashSet<&str>>, Par
 }
 
 fn parse_connection(text: &str) -> Option<Connection<'_>> {
-    let Some((id, neighbors)) = text.split_once("-") else {
-        return None;
-    };
+    let (id, neighbors) = text.split_once("-")?;
 
     let neighbors = neighbors.split(",");
 

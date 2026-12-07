@@ -5,13 +5,7 @@ pub fn count_grid_aligned_squares(grid: &Grid) -> u32 {
 
     for origin_x in 0..(grid.width() - 1) {
         for origin_y in 0..(grid.height() - 1) {
-            if !is_tree(
-                grid,
-                GridCell {
-                    x: origin_x,
-                    y: origin_y,
-                },
-            ) {
+            if !is_tree(grid, origin_x, origin_y) {
                 continue;
             }
 
@@ -19,23 +13,10 @@ pub fn count_grid_aligned_squares(grid: &Grid) -> u32 {
                 (grid.width() - origin_x - 1).min(grid.height() - origin_y - 1);
 
             for offset in 1..=maximum_side_length {
-                if are_trees(
-                    grid,
-                    &[
-                        GridCell {
-                            x: origin_x + offset,
-                            y: origin_y,
-                        },
-                        GridCell {
-                            x: origin_x,
-                            y: origin_y + offset,
-                        },
-                        GridCell {
-                            x: origin_x + offset,
-                            y: origin_y + offset,
-                        },
-                    ],
-                ) {
+                if is_tree(grid, origin_x + offset, origin_y)
+                    && is_tree(grid, origin_x, origin_y + offset)
+                    && is_tree(grid, origin_x + offset, origin_y + offset)
+                {
                     count += 1;
                 }
             }
@@ -65,19 +46,9 @@ pub fn count_all_squares(grid: &Grid) -> u32 {
                 continue;
             }
 
-            if are_trees(
-                grid,
-                &[
-                    GridCell {
-                        x: first_tree.x + delta_y,
-                        y: first_tree.y - delta_x,
-                    },
-                    GridCell {
-                        x: second_tree.x + delta_y,
-                        y: second_tree.y - delta_x,
-                    },
-                ],
-            ) {
+            if is_tree(grid, first_tree.x + delta_y, first_tree.y - delta_x)
+                && is_tree(grid, second_tree.x + delta_y, second_tree.y - delta_x)
+            {
                 count += 1;
             }
         }
@@ -86,14 +57,8 @@ pub fn count_all_squares(grid: &Grid) -> u32 {
     count
 }
 
-fn is_tree(grid: &Grid, cell: GridCell) -> bool {
-    grid.is_tree(cell).unwrap_or(false)
-}
-
-fn are_trees(grid: &Grid, cells: &[GridCell]) -> bool {
-    cells
-        .iter()
-        .all(|&cell| grid.is_tree(cell).unwrap_or(false))
+fn is_tree(grid: &Grid, x: usize, y: usize) -> bool {
+    grid.is_tree(GridCell { x, y }).unwrap_or(false)
 }
 
 #[cfg(test)]

@@ -14,7 +14,8 @@ impl Display for ParseError {
 impl std::error::Error for ParseError {}
 
 pub fn parse_waypoint_indices(text: &str) -> Result<Vec<u32>, ParseError> {
-    text.chars()
+    text.trim()
+        .chars()
         .map(|character| parse_waypoint_index(character).ok_or(ParseError { character }))
         .collect()
 }

@@ -1,11 +1,11 @@
-pub fn compute_minimum_instructions(barcodes: &str) -> usize {
+pub fn sum_shortest_instruction_lengths<'a>(barcodes: impl IntoIterator<Item = &'a str>) -> usize {
     barcodes
-        .lines()
+        .into_iter()
         .map(compute_shortest_instruction_length)
         .sum()
 }
 
-fn compute_shortest_instruction_length(barcode: &str) -> usize {
+pub fn compute_shortest_instruction_length(barcode: &str) -> usize {
     for instruction_length in 1..(barcode.len()) {
         let mut instructions: Vec<Option<char>> = vec![None; instruction_length];
 

@@ -16,8 +16,8 @@ impl Display for ConstructGridError {
 
 impl std::error::Error for ConstructGridError {}
 
-pub fn construct_grid<'a, 'b>(
-    connections: &'a HashMap<&'b str, HashSet<&'b str>>,
+pub fn construct_grid<'b>(
+    connections: &HashMap<&'b str, HashSet<&'b str>>,
 ) -> Result<Grid<'b>, ConstructGridError> {
     let side_length = connections.len().isqrt();
 
@@ -132,8 +132,7 @@ fn fill_bottom_left<'a>(
 ) -> Result<(), ConstructGridError> {
     let (bottom_left, bottom_left_neighbors) = connections
         .iter()
-        .filter(|(_, targets)| targets.len() == 2)
-        .next()
+        .find(|(_, targets)| targets.len() == 2)
         .ok_or(ConstructGridError {})?;
 
     grid.insert(bottom_left, Coordinate { x: 0, y: 0 });
@@ -169,9 +168,7 @@ fn get_neighbor_not_in_grid<'a>(
     connections: &HashMap<&'a str, HashSet<&'a str>>,
     grid: &Grid<'a>,
 ) -> Option<&'a str> {
-    let Some(neighbors) = connections.get(id) else {
-        return None;
-    };
+    let neighbors = connections.get(id)?;
 
     for neighbor in neighbors {
         if !grid.contains_id(neighbor) {
@@ -188,13 +185,9 @@ fn get_common_neighbor_not_in_grid<'a>(
     connections: &HashMap<&'a str, HashSet<&'a str>>,
     grid: &Grid<'a>,
 ) -> Option<&'a str> {
-    let Some(a_neighbors) = connections.get(a_id) else {
-        return None;
-    };
+    let a_neighbors = connections.get(a_id)?;
 
-    let Some(b_neighbors) = connections.get(b_id) else {
-        return None;
-    };
+    let b_neighbors = connections.get(b_id)?;
 
     for a_neighbor in a_neighbors {
         if b_neighbors.contains(a_neighbor) && !grid.contains_id(a_neighbor) {
@@ -205,33 +198,17 @@ fn get_common_neighbor_not_in_grid<'a>(
     None
 }
 
-fn transform_grid<'a>(grid: &'a mut Grid) -> Result<(), ConstructGridError> {
-    translate_align_grid(grid)?;
-
-    if is_grid_aligned(grid) {
-        return Ok(());
-    }
-
-    for _ in 0..3 {
+fn transform_grid(grid: &mut Grid) -> Result<(), ConstructGridError> {
+    for _ in 0..4 {
         grid.rotate();
-        translate_align_grid(grid)?;
+        translate_grid(grid)?;
 
         if is_grid_aligned(grid) {
             return Ok(());
         }
-    }
 
-    grid.reflect();
-
-    translate_align_grid(grid)?;
-
-    if is_grid_aligned(grid) {
-        return Ok(());
-    }
-
-    for _ in 0..3 {
-        grid.rotate();
-        translate_align_grid(grid)?;
+        grid.reflect();
+        translate_grid(grid)?;
 
         if is_grid_aligned(grid) {
             return Ok(());
@@ -241,7 +218,7 @@ fn transform_grid<'a>(grid: &'a mut Grid) -> Result<(), ConstructGridError> {
     Err(ConstructGridError {})
 }
 
-fn translate_align_grid<'a>(grid: &'a mut Grid) -> Result<(), ConstructGridError> {
+fn translate_grid(grid: &mut Grid) -> Result<(), ConstructGridError> {
     grid.set_x_translation(0);
     grid.set_y_translation(0);
 
@@ -262,16 +239,15 @@ fn translate_align_grid<'a>(grid: &'a mut Grid) -> Result<(), ConstructGridError
 }
 
 fn is_grid_aligned(grid: &Grid) -> bool {
-    grid
-        .get_by_coordinate(Coordinate { x: 47, y: 30 })
+    grid.get_by_coordinate(Coordinate { x: 47, y: 30 })
         .map(|&id| id == "1")
         .unwrap_or(false)
         && grid
             .get_by_coordinate(Coordinate { x: 29, y: 59 })
             .map(|&id| id == "2")
-        .unwrap_or(false)
+            .unwrap_or(false)
         && grid
             .get_by_coordinate(Coordinate { x: 56, y: 35 })
             .map(|&id| id == "3")
-        .unwrap_or(false)
+            .unwrap_or(false)
 }

@@ -16,6 +16,8 @@ impl Display for ParseError {
 impl std::error::Error for ParseError {}
 
 pub fn parse_grid(text: &str) -> Result<Grid, ParseError> {
+    let text = text.trim();
+
     let mut grid = Grid::new(read_width(text), read_height(text));
 
     for (line_index, line) in text.lines().enumerate() {
@@ -43,4 +45,52 @@ fn read_width(text: &str) -> usize {
 
 fn read_height(text: &str) -> usize {
     text.lines().count()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_grid() {
+        let text = "#.###\n\
+            .##.#\n\
+            ##.##\n\
+            .#.#.\n\
+            .##.#";
+
+        let mut expected = Grid::new(5, 5);
+
+        let trees = vec![
+            (0, 4),
+            (2, 4),
+            (3, 4),
+            (4, 4),
+            (1, 3),
+            (2, 3),
+            (4, 3),
+            (0, 2),
+            (1, 2),
+            (3, 2),
+            (4, 2),
+            (1, 1),
+            (3, 1),
+            (1, 0),
+            (2, 0),
+            (4, 0),
+        ];
+
+        for (tree_x, tree_y) in trees {
+            expected
+                .mark_tree(GridCell {
+                    x: tree_x,
+                    y: tree_y,
+                })
+                .unwrap();
+        }
+
+        let result = super::parse_grid(text).unwrap();
+
+        assert_eq!(result, expected);
+    }
 }

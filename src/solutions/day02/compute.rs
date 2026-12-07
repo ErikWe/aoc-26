@@ -6,7 +6,7 @@ pub fn compute_distance<'a>(
         return 0;
     }
 
-    let mut distance = 0;
+    let mut distance = 0u32;
     let mut position_index = 0;
 
     for &waypoint_index in waypoint_indices {

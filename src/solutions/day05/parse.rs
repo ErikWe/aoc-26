@@ -1,36 +1,15 @@
-use std::{
-    fmt::{self, Display},
-    num::ParseIntError,
-};
+use std::fmt::{self, Display};
 
 use crate::solutions::day05::Button;
 
 #[derive(Debug)]
-pub enum ParseError<'a> {
-    Format {
-        input_text: &'a str,
-    },
-    ParseInt {
-        input_text: &'a str,
-        inner_error: ParseIntError,
-    },
+pub struct ParseError<'a> {
+    input_text: &'a str,
 }
 
 impl Display for ParseError<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            ParseError::Format { input_text } => {
-                write!(f, "could not parse button from \"{}\"", input_text)
-            }
-            ParseError::ParseInt {
-                input_text,
-                inner_error,
-            } => write!(
-                f,
-                "could not parse button from \"{}\": {}",
-                input_text, inner_error
-            ),
-        }
+        write!(f, "could not parse button from \"{}\"", self.input_text)
     }
 }
 
@@ -52,14 +31,13 @@ fn parse_button(button_text: &str) -> Result<Button, ParseError<'_>> {
     let inner_button_text = button_text
         .strip_prefix("[")
         .and_then(|text| text.strip_suffix("]"))
-        .ok_or(ParseError::Format {
+        .ok_or(ParseError {
             input_text: button_text,
         })?;
 
     let parse_value = |s: &str| {
-        s.parse().map_err(|e| ParseError::ParseInt {
+        s.parse().map_err(|_| ParseError {
             input_text: button_text,
-            inner_error: e,
         })
     };
 

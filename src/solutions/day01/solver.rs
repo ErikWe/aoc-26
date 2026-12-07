@@ -5,12 +5,12 @@ use crate::{
 };
 
 pub fn solve(input: &str, config: SolverConfig) -> Result<Solution, SolverError> {
-    let products = compute::compute_products(input.lines()).map_err(|e| match e {
+    let products = compute::compute_products(input.trim().lines()).map_err(|e| match &e {
         ComputeError::LessThanThreeUnique => SolverError::NoSolution {
             message: e.to_string(),
             part: None,
         },
-        ComputeError::ParseInt { .. } => SolverError::Input {
+        ComputeError::ParseId { .. } => SolverError::Input {
             message: e.to_string(),
         },
     })?;
