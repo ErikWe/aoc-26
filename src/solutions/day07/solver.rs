@@ -24,20 +24,7 @@ pub fn solve(input: &str, config: SolverConfig) -> Result<Solution, SolverError>
         })
         .transpose()?;
 
-    let part_two = config
-        .require_part_two
-        .then(|| {
-            search
-                .find("X")
-                .map(display_coordinate)
-                .ok_or(SolverError::NoSolutionFound {
-                    message: String::from("could not locate X"),
-                    part: Some(Part::Two),
-                })
-        })
-        .transpose()?;
-
-    Ok(Solution::displayed(part_one, part_two))
+    Ok(Solution::displayed(part_one, None::<u32>))
 }
 
 fn display_coordinate(coordinate: Coordinate) -> String {
