@@ -58,7 +58,8 @@ pub fn count_all_squares(grid: &Grid) -> u32 {
 }
 
 fn is_tree(grid: &Grid, x: usize, y: usize) -> bool {
-    grid.is_tree(GridCell { x, y }).unwrap_or(false)
+    grid.is_tree(GridCell { x, y })
+        .expect("cell is within grid")
 }
 
 #[cfg(test)]
